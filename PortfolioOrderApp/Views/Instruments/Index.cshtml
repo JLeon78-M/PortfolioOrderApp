@@ -1,0 +1,51 @@
+﻿@model IReadOnlyList<Instrument>
+@{
+    ViewData["Title"] = "Catálogo de Instrumentos";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h1 class="h3 mb-0">Catálogo de Instrumentos</h1>
+    <a asp-controller="OrderTicket" asp-action="Index" class="btn btn-primary btn-sm">
+        Ir a Orden en Curso
+    </a>
+</div>
+
+<div class="card shadow-sm">
+    <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0">
+            <thead class="table-light">
+                <tr>
+                    <th>Ticker</th>
+                    <th>Nombre</th>
+                    <th>Tipo</th>
+                    <th class="text-end">Precio (USD)</th>
+                    <th class="text-end">Acción</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var item in Model)
+                {
+                    var badgeClass = item.AssetType switch
+                    {
+                        AssetType.Accion => "bg-primary",
+                        AssetType.ETF => "bg-info text-dark",
+                        AssetType.Bono => "bg-secondary",
+                        _ => "bg-dark"
+                    };
+
+                    <tr>
+                        <td class="fw-bold">@item.Ticker</td>
+                        <td>@item.Name</td>
+                        <td><span class="badge @badgeClass">@item.AssetType</span></td>
+                        <td class="text-end font-monospace">@item.Price.ToString("N2")</td>
+                        <td class="text-end">
+                            <a asp-controller="OrderTicket" asp-action="Index" class="btn btn-outline-primary btn-sm">
+                                Operar
+                            </a>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>

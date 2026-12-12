@@ -1,0 +1,92 @@
+﻿@model List<OrderLine>
+@{
+    ViewData["Title"] = "Orden en Curso";
+    var instruments = ViewBag.Instruments as IReadOnlyList<Instrument> ?? Array.Empty<Instrument>();
+    var estimatedTotal = ViewBag.EstimatedTotal is decimal total ? total : 0m;
+}
+
+<h1 class="h3 mb-3">Orden en Curso (Ticket)</h1>
+
+<div class="row g-4">
+    <div class="col-lg-5">
+        <div class="card shadow-sm">
+            <div class="card-header bg-white fw-semibold">Agregar Línea</div>
+            <div class="card-body">
+                <form asp-action="Add" method="post">
+                    <div class="mb-3">
+                        <label for="instrumentId" class="form-label">Instrumento</label>
+                        <select id="instrumentId" name="instrumentId" class="form-select" required>
+                            @foreach (var inst in instruments)
+                            {
+                                <option value="@inst.Id">@inst.Ticker - @inst.Name ($@inst.Price.ToString("N2"))</option>
+                            }
+                        </select>
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="side" class="form-label">Operación</label>
+                        <select id="side" name="side" class="form-select" asp-items="Html.GetEnumSelectList<OrderSide>()"></select>
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="quantity" class="form-label">Cantidad</label>
+                        <input id="quantity" name="quantity" type="number" min="1" value="1" class="form-control" required />
+                    </div>
+
+                    <button type="submit" class="btn btn-primary w-100">Agregar al Ticket</button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-7">
+        <div class="card shadow-sm">
+            <div class="card-header bg-white d-flex justify-content-between align-items-center">
+                <span class="fw-semibold">Borrador en Sesión</span>
+                <span class="badge bg-dark">Total estimado: $@estimatedTotal.ToString("N2")</span>
+            </div>
+            <div class="card-body p-0">
+                @if (Model.Count == 0)
+                {
+                    <p class="text-muted p-3 mb-0">No hay líneas agregadas en esta sesión.</p>
+                }
+                else
+                {
+                    <div class="table-responsive">
+                        <table class="table table-striped align-middle mb-0">
+                            <thead class="table-light">
+                                <tr>
+                                    <th>Ticker</th>
+                                    <th>Lado</th>
+                                    <th class="text-end">Cantidad</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @foreach (var line in Model)
+                                {
+                                    <tr>
+                                        <td class="fw-bold">@line.Ticker</td>
+                                        <td>
+                                            <span class="badge @(line.Side == OrderSide.Compra ? "bg-success" : "bg-warning text-dark")">
+                                                @line.Side
+                                            </span>
+                                        </td>
+                                        <td class="text-end">@line.Quantity</td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                }
+            </div>
+            @if (Model.Count > 0)
+            {
+                <div class="card-footer bg-white text-end">
+                    <form asp-action="Confirm" method="post" class="d-inline">
+                        <button type="submit" class="btn btn-success">Confirmar Orden</button>
+                    </form>
+                </div>
+            }
+        </div>
+    </div>
+</div>
