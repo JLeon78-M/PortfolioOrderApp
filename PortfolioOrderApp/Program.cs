@@ -1,8 +1,17 @@
 using Microsoft.AspNetCore.Http.Features;
+using Microsoft.AspNetCore.Localization;
 using PortfolioOrderApp.Infrastructure;
 using PortfolioOrderApp.Services;
+using System.Globalization;
 
 var builder = WebApplication.CreateBuilder(args);
+
+// Configurar cultura global en Pesos Chilenos (es-CL)
+var defaultCulture = new CultureInfo("es-CL");
+CultureInfo.DefaultThreadCurrentCulture = defaultCulture;
+CultureInfo.DefaultThreadCurrentUICulture = defaultCulture;
+
+
 
 // 1. Validación estricta del contenedor de DI al construir la app
 builder.Host.UseDefaultServiceProvider(options =>
@@ -41,7 +50,12 @@ builder.Services.AddSingleton<IComplianceAuditLogger, ComplianceAuditLogger>();
 builder.Services.AddScoped<IOrderTicketService, OrderTicketService>();
 
 var app = builder.Build();
-
+app.UseRequestLocalization(new RequestLocalizationOptions
+{
+    DefaultRequestCulture = new RequestCulture(defaultCulture),
+    SupportedCultures = new[] { defaultCulture },
+    SupportedUICultures = new[] { defaultCulture }
+});
 // 6. Pipeline HTTP
 if (!app.Environment.IsDevelopment())
 {
